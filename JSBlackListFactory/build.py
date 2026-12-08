@@ -30,9 +30,11 @@ def format_black_list():
     json_black_list = open_json_file()
     user_names = json_black_list['usernames']
     domain_names = json_black_list['domainnames']
+    tlds = json_black_list['tlds']
     user_names_string = '", "'.join(user_names)
     domain_names_string = '", "'.join(domain_names)
-    return {"usernames": user_names_string, "domainnames": domain_names_string}
+    tlds_string = '", "'.join(tlds)
+    return {"usernames": user_names_string, "domainnames": domain_names_string, "tlds": tlds_string}
 
 def open_methods_file():
     # Open BlackListMethods.js and return as string
@@ -44,13 +46,14 @@ def build():
         file.write(open_license_file())
         file.write("\r")
         file.write("export function BlackList(){\r\r")
-        file.write("    // Add new usernames to this list\r")
+        file.write("    // Add usernames to this list\r")
         file.write('    this.usernames = ["' + format_black_list()["usernames"] + '"];\r')
-        file.write("    // Add new domain names to this list\r")
+        file.write("    // Add domain names to this list\r")
         file.write('    this.domainNames = ["' + format_black_list()["domainnames"] + '"];\r')
+        file.write("    // Add tlds to this list\r")
+        file.write('    this.TLDs = ["' + format_black_list()["tlds"] + '"];\r')
         file.write("}\r\r")
         file.write(open_methods_file())
-
 
 
 build()

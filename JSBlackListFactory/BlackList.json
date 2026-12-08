@@ -3,5 +3,9 @@
     "user"],
   "domainnames" : ["mail",
     "test",
-    "sleezechic"]
+    "sleezechic"],
+  "tlds" : ["ai", 
+    "bot", 
+    "io", 
+    "ru"]
 }

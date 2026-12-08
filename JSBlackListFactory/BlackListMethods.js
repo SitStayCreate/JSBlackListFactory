@@ -5,3 +5,7 @@ BlackList.prototype.getuserNames = function() {
 BlackList.prototype.getDomainNames = function() {
     return this.domainNames;
 };
+
+BlackList.prototype.getTLDs = function() {
+    return this.TLDs;
+};
