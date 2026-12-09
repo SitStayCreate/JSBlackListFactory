@@ -1,0 +1,11 @@
+{
+  "usernames" : ["test",
+    "user"],
+  "domainnames" : ["mail",
+    "test",
+    "sleezechic"],
+  "tlds" : ["ai", 
+    "bot", 
+    "io", 
+    "ru"]
+}
