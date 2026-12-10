@@ -47,32 +47,54 @@ def format_black_list():
     tlds_string = '", "'.join(tlds)
     return {"usernames": user_names_string, "domainnames": domain_names_string, "tlds": tlds_string}
 
-def format_methods():
-    return """BlackList.prototype.getuserNames = function() {
+def format_username_method():
+    return """BlackListedUsers.prototype.getuserNames = function() {
     return this.userNames;
-};
+};"""
 
-BlackList.prototype.getDomainNames = function() {
+def format_domain_name_method():
+    return """BlackListedDomains.prototype.getDomainNames = function() {
     return this.domainNames;
-};
+};"""
 
-BlackList.prototype.getTLDs = function() {
+def format_TLDs_method():
+    return """BlackListedTLDs.prototype.getTLDs = function() {
     return this.TLDs;
 };"""
 
-def build():
-    with open("BlackList.js", "w", encoding="utf-8") as file:
+def write_username_file():
+    with open("BlackListedUsers.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
-        file.write("export function BlackList(){\r\r")
-        file.write("    // Add usernames to this list\r")
+        file.write("export function BlackListedUsers(){\r\r")
+        file.write("    // List of blocked users\r")
         file.write('    this.usernames = ["' + format_black_list()["usernames"] + '"];\r')
-        file.write("    // Add domain names to this list\r")
+        file.write("}\r\r")
+        file.write(format_username_method())
+
+def write_domain_name_file():
+    with open("BlackListDomains.js", "w", encoding="utf-8") as file:
+        file.write(format_license())
+        file.write("\r")
+        file.write("export function BlackListedDomains(){\r\r")
+        file.write("    // List of blocked domain names\r")
         file.write('    this.domainNames = ["' + format_black_list()["domainnames"] + '"];\r')
-        file.write("    // Add tlds to this list\r")
+        file.write("}\r\r")
+        file.write(format_domain_name_method())
+
+def write_TLDs_file():
+    with open("BlackListedTLDs.js", "w", encoding="utf-8") as file:
+        file.write(format_license())
+        file.write("\r")
+        file.write("export function BlackListedTLDs(){\r\r")
+        file.write("    // List of blocked TLDs\r")
         file.write('    this.TLDs = ["' + format_black_list()["tlds"] + '"];\r')
         file.write("}\r\r")
-        file.write(format_methods())
+        file.write(format_TLDs_method())
 
+def build():
+    write_username_file()
+    write_domain_name_file()
+    write_TLDs_file()
 
 build()
