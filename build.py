@@ -14,6 +14,7 @@
 #7) By using this code, you waive your right to a civil lawsuit and must agree to arbitration by the creators (SitStayCreate LLC).*/
 
 import json
+import string
 from datetime import date
 
 def format_license():
@@ -32,69 +33,88 @@ any legal recourse including lawsuits and arbitration. Use at your own perile.
 6) Violations of these terms of use will result in the permanent revocation of this license.
 7) By using this code, you waive your right to a civil lawsuit and must agree to arbitration by the creators (SitStayCreate LLC).*/"""
 
+def format_pairs_constructor():
+    return "export function BlackListPairs(){\n}"
+
+def format_users_constructor():
+    return "export function BlackListUsers(){\n}"
+
 def open_json_file():
-    # Open BlackList.json and return as JSON
+    # Open WhiteList.json and return as JSON
     with open("BlackList.json", "r", encoding="utf-8") as file:
         return json.load(file)
 
-def format_black_list():
+def format_pairs_black_list():
     json_black_list = open_json_file()
-    user_names = json_black_list['usernames']
-    domain_names = json_black_list['domainnames']
-    tlds = json_black_list['tlds']
-    user_names_string = '", "'.join(user_names)
-    domain_names_string = '", "'.join(domain_names)
-    tlds_string = '", "'.join(tlds)
-    return {"usernames": user_names_string, "domainnames": domain_names_string, "tlds": tlds_string}
+    pairs_black_list = json_black_list["Pairs"]
+    json_dict = {}
+    for letter in string.ascii_lowercase:
+        json_dict[letter] = pairs_black_list[letter]
+    
+    return json_dict
 
-def format_username_method():
-    return """BlackListedUsers.prototype.getuserNames = function() {
-    return this.userNames;
-};"""
+def format_users_black_list():
+    json_black_list = open_json_file()
+    users_black_list = json_black_list["Users"]
+    json_dict = {}
+    for letter in string.ascii_lowercase:
+        json_dict[letter] = users_black_list[letter]
 
-def format_domain_name_method():
-    return """BlackListedDomains.prototype.getDomainNames = function() {
-    return this.domainNames;
-};"""
+    return json_dict
 
-def format_TLDs_method():
-    return """BlackListedTLDs.prototype.getTLDs = function() {
-    return this.TLDs;
-};"""
-
-def write_username_file():
-    with open("BlackListedUsers.js", "w", encoding="utf-8") as file:
+def write_pairs_file():
+    json_dict = format_pairs_black_list()
+    with open("BlackListPairs.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
-        file.write("export function BlackListedUsers(){\r\r")
-        file.write("    // List of blocked users\r")
-        file.write('    this.usernames = ["' + format_black_list()["usernames"] + '"];\r')
-        file.write("}\r\r")
-        file.write(format_username_method())
+        file.write(format_pairs_constructor())
+        file.write("\r\r")
+        for letter in string.ascii_lowercase:
+            count = 0
+            records = json_dict[letter]
+            for record in records:
+                # if it's the first record
+                if record == records[0]:
+                    file.write("BlackListPairs.prototype.get" + letter + "Pairs = function() {\n")
+                    file.write("    return [")
+                # if it's the last record
+                if record == records[-1]:
+                    file.write('"' + record + '"')
+                    file.write("];\n};\n\n")
+                else:
+                    file.write('"' + record + '"' + ",")
+                    if count % 10 == 9:
+                        file.write("\n        ")
+                count += 1
 
-def write_domain_name_file():
-    with open("BlackListDomains.js", "w", encoding="utf-8") as file:
+def write_users_file():
+    json_dict = format_users_black_list()
+    with open("BlackListUsers.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
-        file.write("export function BlackListedDomains(){\r\r")
-        file.write("    // List of blocked domain names\r")
-        file.write('    this.domainNames = ["' + format_black_list()["domainnames"] + '"];\r')
-        file.write("}\r\r")
-        file.write(format_domain_name_method())
-
-def write_TLDs_file():
-    with open("BlackListedTLDs.js", "w", encoding="utf-8") as file:
-        file.write(format_license())
-        file.write("\r")
-        file.write("export function BlackListedTLDs(){\r\r")
-        file.write("    // List of blocked TLDs\r")
-        file.write('    this.TLDs = ["' + format_black_list()["tlds"] + '"];\r')
-        file.write("}\r\r")
-        file.write(format_TLDs_method())
+        file.write(format_users_constructor())
+        file.write("\r\r")
+        for letter in string.ascii_lowercase:
+            count = 0
+            records = json_dict[letter]
+            for record in records:
+                # if it's the first record
+                if record == records[0]:
+                    file.write("BlackListUsers.prototype.get" + letter + "Users = function() {\n")
+                    file.write("    return [")
+                # if it's the last record
+                if record == records[-1]:
+                    file.write('"' + record + '"')
+                    file.write("];\n};\n\n")
+                else:
+                    file.write('"' + record + '"' + ",")
+                    if count % 10 == 9:
+                        file.write("\n        ")
+                count += 1
 
 def build():
-    write_username_file()
-    write_domain_name_file()
-    write_TLDs_file()
+    write_pairs_file()
+    write_users_file()
+    
 
 build()
