@@ -57,8 +57,12 @@ def format_users_black_list():
     json_black_list = open_json_file()
     users_black_list = json_black_list["Users"]
     json_dict = {}
+    wildcard = "*"
+    json_dict[wildcard] = users_black_list[wildcard]
     for letter in string.ascii_lowercase:
         json_dict[letter] = users_black_list[letter]
+
+    print(json_dict)
 
     return json_dict
 
@@ -94,6 +98,23 @@ def write_users_file():
         file.write("\r")
         file.write(format_users_constructor())
         file.write("\r\r")
+        wildcard = "*"
+        records = json_dict[wildcard]
+        count = 0
+        for record in records:
+            # if it's the first record
+            if record == records[0]:
+                file.write("BlackListUsers.prototype.get8Users = function() {\n")
+                file.write("    return [")
+            # if it's the last record
+            if record == records[-1]:
+                file.write('"' + record + '"')
+                file.write("];\n};\n\n")
+            else:
+                file.write('"' + record + '"' + ",")
+                if count % 10 == 9:
+                    file.write("\n        ")
+            count += 1
         for letter in string.ascii_lowercase:
             count = 0
             records = json_dict[letter]
